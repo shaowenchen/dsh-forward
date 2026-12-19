@@ -1,0 +1,17 @@
+{
+  "name": "dsh-forward",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Token-routed pure traffic forwarder for DeepSeek Harness Web UI: relay server + dsh-remote tunnel plugin.",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/e2e.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "host": "0.0.0.0",
+  "port": 8080,
+  "tunnelPath": "/tunnel",
+  "publicUrl": "https://relay.example.com",
+  "secureCookies": false,
+  "heartbeatIntervalMs": 15000,
+  "heartbeatTimeoutMs": 45000,
+  "tls": null
+}

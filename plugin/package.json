@@ -1,0 +1,28 @@
+{
+  "name": "dsh-forward",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "dsh-remote plugin: opens an outbound WebSocket tunnel to a dsh-forward relay so the loopback dsh web UI is reachable by its own launch token.",
+  "files": [
+    "lib/",
+    "bin/",
+    "README.md"
+  ],
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./protocol": "./lib/protocol.js",
+    "./tunnel-client": "./lib/tunnel-client.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "dsh-forward": "./bin/dsh-remote.js"
+  },
+  "author": "shaowenchen",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.3.0-rc.1 <0.4.0"
+  }
+}

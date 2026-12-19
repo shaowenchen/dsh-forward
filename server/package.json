@@ -1,0 +1,14 @@
+{
+  "name": "dsh-forward-relay-server",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Public relay for DeepSeek Harness: serves /?token=<dsh_token> at the root, routes cookie-authenticated HTTP/WS traffic to the matching outbound tunnel, and forwards it to the loopback dsh web UI.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
