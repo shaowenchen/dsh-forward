@@ -198,13 +198,14 @@ test('package manifest declares a dsh bundle with patch, engines and files', () 
 test('plugin README and root README document the standard install', () => {
   const readme = readFileSync(join(root, 'README.md'), 'utf8')
   assert.match(readme, /dsh plugin --profile web add github:shaowenchen\/dsh-forward/)
-  assert.match(readme, /dsh plugin --profile web add \.\/dsh-forward-0\.3\.0\.tgz/)
-  assert.match(readme, /releases\/download\/v0\.3\.0\/dsh-forward-0\.3\.0\.tgz/)
+  assert.match(readme, /dsh plugin --profile web update dsh-forward/)
   assert.doesNotMatch(readme, /npm publish|npm login/, 'no npm publication prerequisite')
+  assert.doesNotMatch(readme, /releases\/download\//, 'no links to unpublished release assets')
   assert.match(readme, /dsh plugin --profile web remove dsh-forward/)
+  assert.match(readme, /<tarball path or URL>/, 'future tarball install stays a one-line note')
   const pluginReadme = readFileSync(join(root, 'plugin/README.md'), 'utf8')
   assert.match(pluginReadme, /dsh plugin --profile web add github:shaowenchen\/dsh-forward/)
-  assert.match(pluginReadme, /dsh plugin --profile web add \.\/dsh-forward-0\.3\.0\.tgz/)
+  assert.doesNotMatch(pluginReadme, /releases\/download\//, 'no links to unpublished release assets')
 })
 
 test('release workflow publishes the packed tarball on v* tags without npm', () => {

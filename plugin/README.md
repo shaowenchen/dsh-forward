@@ -4,23 +4,13 @@ Cordis/dsh bundle that connects the local dsh web UI to a dsh-forward relay. The
 
 ## Install (standard dsh bundle)
 
-Two supported ways; no npm registry or npm account is needed.
-
-Install straight from GitHub (`master`; add `#vX.Y.Z` or a commit to pin):
+Install the latest version straight from GitHub (the default `master` branch); no npm registry or npm account is needed:
 
 ```bash
 dsh plugin --profile web add github:shaowenchen/dsh-forward
 ```
 
-Or install a GitHub Release tarball (`dsh-forward-<version>.tgz` attached to each `v*` tag):
-
-```bash
-dsh plugin --profile web add ./dsh-forward-0.3.0.tgz
-# or directly from the release:
-dsh plugin --profile web add https://github.com/shaowenchen/dsh-forward/releases/download/v0.3.0/dsh-forward-0.3.0.tgz
-```
-
-Update by re-running `add` with the new spec, or run `dsh plugin --profile web update dsh-forward` for a GitHub-installed package (a tag-pinned install stays on its tag until you add a new one).
+To pin a specific commit, append `#<commit>`. Update with `dsh plugin --profile web update dsh-forward`, or by re-running the `add` command. No release has been published yet; if one is created later, a packed tarball can also be installed with `dsh plugin --profile web add <tarball path or URL>`.
 
 The bundle inserts the plugin row itself. Configure the relay URL either in **Plugins > dsh-forward** (the settings form exposes the relay address `dsh-forward-server`, an optional explicit token, and the tunnel/upstream options) or by overriding the bundle's row in the profile's `cordis.patch.yml`:
 
