@@ -41,7 +41,7 @@ To pin a specific commit, append `#<commit>`:
 dsh plugin --profile web add github:shaowenchen/dsh-forward#2432fc5
 ```
 
-Restart dsh afterwards. No release has been published yet; if one is created later, a packed tarball can also be installed with `dsh plugin --profile web add <tarball path or URL>`.
+Restart dsh afterwards. A future release may optionally be installed from a tarball path or URL with `dsh plugin --profile web add <tarball path or URL>`.
 
 Then configure the relay URL. Either open **Plugins > dsh-forward** in the dsh Web UI and fill in the relay address (the legacy `dsh-forward-server` key and the optional `token` field are exposed there), or override the bundle's row in the profile's `cordis.patch.yml`:
 

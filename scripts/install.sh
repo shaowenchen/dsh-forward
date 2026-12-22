@@ -10,8 +10,8 @@
 # Options:
 #   --server URL   relay address to write into the profile patch (optional)
 #   --profile NAME dsh profile (default: web)
-#   --spec SPEC    package spec (default: github:shaowenchen/dsh-forward; a
-#                  future release tarball path or URL also works)
+#   --spec SPEC    package spec (default: github:shaowenchen/dsh-forward;
+#                  optional future tarball path or URL)
 #   --proxy URL    reserved for compatibility; unused by the bundle install
 set -eu
 

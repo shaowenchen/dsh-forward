@@ -10,7 +10,7 @@ Install the latest version straight from GitHub (the default `master` branch); n
 dsh plugin --profile web add github:shaowenchen/dsh-forward
 ```
 
-To pin a specific commit, append `#<commit>`. Update with `dsh plugin --profile web update dsh-forward`, or by re-running the `add` command. No release has been published yet; if one is created later, a packed tarball can also be installed with `dsh plugin --profile web add <tarball path or URL>`.
+To pin a specific commit, append `#<commit>`. Update with `dsh plugin --profile web update dsh-forward`, or by re-running the `add` command. A future release may optionally be installed from a tarball path or URL with `dsh plugin --profile web add <tarball path or URL>`.
 
 The bundle inserts the plugin row itself. Configure the relay URL either in **Plugins > dsh-forward** (the settings form exposes the relay address `dsh-forward-server`, an optional explicit token, and the tunnel/upstream options) or by overriding the bundle's row in the profile's `cordis.patch.yml`:
 
