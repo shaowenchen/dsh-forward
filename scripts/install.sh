@@ -1,8 +1,8 @@
 #!/bin/sh
-# Optional convenience installer for the dsh-forward bundle. It only wraps the
-# two supported install paths — `dsh plugin add github:shaowenchen/dsh-forward`
-# or a GitHub Release tarball — and optionally writes the relay URL into the
-# profile patch. It is not required: install by hand with either command.
+# Optional convenience installer for the dsh-forward bundle. It wraps one of
+# the two supported install commands (`dsh plugin add github:...` or a GitHub
+# Release tarball URL/path) and optionally writes the relay URL into the
+# profile patch. It is not required.
 #
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/shaowenchen/dsh-forward/master/scripts/install.sh \

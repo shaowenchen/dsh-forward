@@ -40,13 +40,15 @@ jobs:
 
       - name: Read version and pack
         id: pack
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
           VERSION="$(node -p "require('./package.json').version")"
           NAME="$(node -p "require('./package.json').name")"
           TAG="${GITHUB_REF_NAME}"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ inputs.tag }}"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
           fi
           if [ "$TAG" != "v$VERSION" ]; then
             echo "error: tag $TAG does not match package.json version v$VERSION" >&2

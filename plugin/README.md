@@ -20,7 +20,7 @@ dsh plugin --profile web add ./dsh-forward-0.3.0.tgz
 dsh plugin --profile web add https://github.com/shaowenchen/dsh-forward/releases/download/v0.3.0/dsh-forward-0.3.0.tgz
 ```
 
-Update by re-running `add` with the new spec, or `dsh plugin --profile web update dsh-forward` for a GitHub-installed package (a tag-pinned install stays on its tag until you add a new one). For local development, `npm pack` produces the same tarball, or link the checkout with `dsh plugin --profile web add ./`.
+Update by re-running `add` with the new spec, or run `dsh plugin --profile web update dsh-forward` for a GitHub-installed package (a tag-pinned install stays on its tag until you add a new one).
 
 The bundle inserts the plugin row itself. Configure the relay URL either in **Plugins > dsh-forward** (the settings form exposes the relay address `dsh-forward-server`, an optional explicit token, and the tunnel/upstream options) or by overriding the bundle's row in the profile's `cordis.patch.yml`:
 

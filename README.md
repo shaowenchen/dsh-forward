@@ -37,7 +37,7 @@ Two supported ways; no npm registry or npm account is needed.
 dsh plugin --profile web add github:shaowenchen/dsh-forward
 ```
 
-This installs the `master` branch. Pin a tag or commit for a reproducible install (pushed `v*` tags trigger the Release workflow):
+This installs the default `master` branch. Pin a release tag or commit for a reproducible install:
 
 ```bash
 dsh plugin --profile web add github:shaowenchen/dsh-forward#v0.3.0
@@ -53,8 +53,6 @@ dsh plugin --profile web add ./dsh-forward-0.3.0.tgz
 # or directly from the release:
 dsh plugin --profile web add https://github.com/shaowenchen/dsh-forward/releases/download/v0.3.0/dsh-forward-0.3.0.tgz
 ```
-
-For local development, `npm pack` in the repository root produces the same tarball; install it with `dsh plugin --profile web add ./dsh-forward-<version>.tgz` or link the checkout with `dsh plugin --profile web add ./`.
 
 Then configure the relay URL. Either open **Plugins > dsh-forward** in the dsh Web UI and fill in the relay address (the legacy `dsh-forward-server` key and the optional `token` field are exposed there), or override the bundle's row in the profile's `cordis.patch.yml`:
 
@@ -78,7 +76,7 @@ dsh plugin --profile web add github:shaowenchen/dsh-forward
 dsh plugin --profile web add ./dsh-forward-<new-version>.tgz
 ```
 
-`dsh plugin --profile web update dsh-forward` refreshes a GitHub-installed package from its spec. A tag-pinned install (`#v0.3.0`) stays on that tag until you `add` a new one.
+For a GitHub install, `dsh plugin --profile web update dsh-forward` refreshes the installed package from its spec. A tag-pinned install (`#v0.3.0`) stays on that tag until you run `add` with the new tag.
 
 ## Uninstall
 
