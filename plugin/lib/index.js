@@ -1,4 +1,4 @@
-// dsh-remote plugin: opens an outbound WebSocket tunnel to a relay and forwards
+// dsh-forward plugin: opens an outbound WebSocket tunnel to a relay and forwards
 // relay HTTP/WS traffic to the local dsh web server on loopback.
 //
 // Cordis loads the module and calls apply(ctx, config). The plugin never opens
@@ -13,9 +13,10 @@
 
 import { readFileSync } from 'node:fs'
 import { hostname } from 'node:os'
+import Schema from '@deepseek-ai/schemastery'
 import { TunnelClient } from './tunnel-client.js'
 
-export const name = 'dsh-remote'
+export const name = 'dsh-forward'
 export const inject = []
 
 const DEFAULTS = {
@@ -35,9 +36,82 @@ const DEFAULTS = {
   debug: false,
 }
 
+// Schemastery schema for the plugin row's `config`. Every field is volatile so
+// the dsh Settings/Plugins form can show and edit it without remounting the
+// plugin; Loader commits the new values and emits `loader/volatile-update`.
+//
+// `dsh-forward-server` is the original, user-facing key and stays the primary
+// way to set the relay. `relayUrl` is accepted as a fallback for standalone /
+// older configurations. An empty relay leaves the plugin inactive with a warn.
+export const Config = Schema.object({
+  'dsh-forward-server': Schema.string()
+    .default('')
+    .volatile()
+    .description('Relay base URL, e.g. https://relay.example.com. Leave empty to disable the tunnel.'),
+  relayUrl: Schema.string()
+    .default('')
+    .volatile()
+    .description('Alias for dsh-forward-server, used only when dsh-forward-server is empty.'),
+  token: Schema.string()
+    .default('')
+    .role('secret')
+    .volatile()
+    .description('Explicit dsh launch token. Auto-discovered from the local dsh web UI when empty.'),
+  tokenFile: Schema.string()
+    .default('')
+    .volatile()
+    .description('File containing the dsh token (or a JSON object with a token field).'),
+  upstreamHost: Schema.string()
+    .default(DEFAULTS.upstreamHost)
+    .volatile()
+    .description('Local dsh web host the tunnel forwards to.'),
+  upstreamPort: Schema.number()
+    .default(DEFAULTS.upstreamPort)
+    .volatile()
+    .description('Local dsh web port the tunnel forwards to.'),
+  upstreamUrl: Schema.string()
+    .default('')
+    .volatile()
+    .description('Full local dsh web URL; overrides upstreamHost/upstreamPort when set.'),
+  tunnelPath: Schema.string()
+    .default(DEFAULTS.tunnelPath)
+    .volatile()
+    .description('Relay WebSocket tunnel path.'),
+  rewriteHost: Schema.boolean()
+    .default(DEFAULTS.rewriteHost)
+    .volatile()
+    .description('Rewrite Host/Origin to the loopback upstream.'),
+  reconnectMinDelayMs: Schema.number()
+    .default(DEFAULTS.reconnectMinDelayMs)
+    .volatile()
+    .description('Minimum delay between tunnel reconnect attempts.'),
+  reconnectMaxDelayMs: Schema.number()
+    .default(DEFAULTS.reconnectMaxDelayMs)
+    .volatile()
+    .description('Maximum delay between tunnel reconnect attempts.'),
+  heartbeatIntervalMs: Schema.number()
+    .default(DEFAULTS.heartbeatIntervalMs)
+    .volatile()
+    .description('Tunnel heartbeat interval.'),
+  heartbeatTimeoutMs: Schema.number()
+    .default(DEFAULTS.heartbeatTimeoutMs)
+    .volatile()
+    .description('Tunnel heartbeat timeout before reconnecting.'),
+  reregisterIntervalMs: Schema.number()
+    .default(DEFAULTS.reregisterIntervalMs)
+    .volatile()
+    .description('How often the tunnel re-registers with the relay.'),
+  debug: Schema.boolean()
+    .default(DEFAULTS.debug)
+    .volatile()
+    .description('Log tunnel lifecycle messages to stderr.'),
+})
+
 function readConfigValue(config, key, fallback) {
   const raw = config?.[key]
   if (raw === undefined || raw === null) return fallback
+  // Volatile config fields are stable references read with .get(); plain values
+  // are still accepted so apply() also works when called directly in tests.
   if (typeof raw === 'object' && typeof raw.get === 'function') {
     const value = raw.get()
     return value === undefined || value === null ? fallback : value
@@ -109,16 +183,21 @@ function discoverTokenFromWebApp(ctx) {
 
 let discovering = false
 
-export function apply(ctx, config = {}) {
-  // Single user-facing option: the relay server address.
+function resolveRelayUrl(config) {
   const serverUrl = readConfigValue(config, 'dsh-forward-server', '')
-  const effectiveConfig = typeof serverUrl === 'string' && serverUrl.trim().length > 0
-    ? { ...config, relayUrl: serverUrl.trim() }
-    : config
+  if (typeof serverUrl === 'string' && serverUrl.trim().length > 0) return serverUrl.trim()
+  const relayUrl = readConfigValue(config, 'relayUrl', '')
+  if (typeof relayUrl === 'string' && relayUrl.trim().length > 0) return relayUrl.trim()
+  return ''
+}
+
+export function apply(ctx, config = {}) {
   const resolved = {}
   for (const [key, fallback] of Object.entries(DEFAULTS)) {
-    resolved[key] = readConfigValue(effectiveConfig, key, fallback)
+    resolved[key] = readConfigValue(config, key, fallback)
   }
+  resolved.relayUrl = resolveRelayUrl(config)
+
   if (!resolved.relayUrl) {
     ctx.logger?.warn?.('dsh-forward: dsh-forward-server is not configured; plugin inactive')
     return
@@ -151,25 +230,35 @@ export function apply(ctx, config = {}) {
         },
       }
       client = new TunnelClient({
-      meta,
-      relayUrl: resolved.relayUrl,
-      token,
-      tunnelPath: resolved.tunnelPath,
-      upstreamHost: resolved.upstreamHost,
-      upstreamPort: Number(resolved.upstreamPort),
-      upstreamUrl: resolved.upstreamUrl,
-      rewriteHost: resolved.rewriteHost,
-      reconnectMinDelayMs: Number(resolved.reconnectMinDelayMs),
-      reconnectMaxDelayMs: Number(resolved.reconnectMaxDelayMs),
-      heartbeatIntervalMs: Number(resolved.heartbeatIntervalMs),
-      heartbeatTimeoutMs: Number(resolved.heartbeatTimeoutMs),
-      reregisterIntervalMs: Number(resolved.reregisterIntervalMs),
+        meta,
+        relayUrl: resolved.relayUrl,
+        token,
+        tunnelPath: resolved.tunnelPath,
+        upstreamHost: resolved.upstreamHost,
+        upstreamPort: Number(resolved.upstreamPort),
+        upstreamUrl: resolved.upstreamUrl,
+        rewriteHost: resolved.rewriteHost,
+        reconnectMinDelayMs: Number(resolved.reconnectMinDelayMs),
+        reconnectMaxDelayMs: Number(resolved.reconnectMaxDelayMs),
+        heartbeatIntervalMs: Number(resolved.heartbeatIntervalMs),
+        heartbeatTimeoutMs: Number(resolved.heartbeatTimeoutMs),
+        reregisterIntervalMs: Number(resolved.reregisterIntervalMs),
       }, { logger: log })
       client.start()
     } catch (error) {
       started = false
       log(`failed to start tunnel: ${error?.message ?? error}`)
     }
+  }
+
+  const stopClient = () => {
+    clearTimeout(startupTimer)
+    clearInterval(retryTimer)
+    if (client) {
+      try { client.stop() } catch { /* ignore */ }
+      client = undefined
+    }
+    started = false
   }
 
   const discoverUpstreamUrl = () => {
@@ -229,12 +318,42 @@ export function apply(ctx, config = {}) {
     startupTimer.unref?.()
   }
 
+  // Settings edits commit volatile values into the running references and emit
+  // this event. Reconnect only when the relay URL or explicit token changed;
+  // an auto-discovered token is kept unless a new explicit one appears.
+  const onVolatileUpdate = () => {
+    const nextRelay = resolveRelayUrl(config)
+    const nextToken = resolveExplicitToken(config)
+    if (nextRelay === resolved.relayUrl && (nextToken === undefined || nextToken === token)) {
+      // Copy the remaining live fields so later connections use them.
+      for (const key of Object.keys(DEFAULTS)) {
+        if (key === 'relayUrl' || key === 'token') continue
+        resolved[key] = readConfigValue(config, key, resolved[key])
+      }
+      resolved.relayUrl = nextRelay
+      return
+    }
+    log('configuration changed; reconnecting tunnel')
+    stopClient()
+    for (const key of Object.keys(DEFAULTS)) {
+      if (key === 'relayUrl' || key === 'token') continue
+      resolved[key] = readConfigValue(config, key, resolved[key])
+    }
+    resolved.relayUrl = nextRelay
+    if (nextToken !== undefined) token = nextToken
+    if (!resolved.relayUrl) {
+      ctx.logger?.warn?.('dsh-forward: dsh-forward-server is not configured; plugin inactive')
+      return
+    }
+    startClient()
+    if (!started) armDiscovery()
+  }
+  ctx.on?.('loader/volatile-update', onVolatileUpdate)
+
   if (ctx.effect) {
     ctx.effect(() => () => {
-      clearTimeout(startupTimer)
-      clearInterval(retryTimer)
-      if (client) client.stop()
-    }, 'dsh-remote: tunnel')
+      stopClient()
+    }, 'dsh-forward: tunnel')
   }
 }
 

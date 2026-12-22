@@ -1,17 +1,60 @@
 {
   "name": "dsh-forward",
-  "version": "0.2.0",
-  "private": true,
+  "version": "0.3.0",
   "type": "module",
-  "description": "Token-routed pure traffic forwarder for DeepSeek Harness Web UI: relay server + dsh-remote tunnel plugin.",
+  "description": "DeepSeek Harness bundle that connects the local dsh Web UI to a dsh-forward relay with an outbound tunnel. The relay server lives in server/ of the source repository.",
+  "license": "MIT",
+  "author": "shaowenchen",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shaowenchen/dsh-forward.git"
+  },
+  "homepage": "https://github.com/shaowenchen/dsh-forward",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "tunnel",
+    "relay"
+  ],
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./protocol": "./plugin/lib/protocol.js",
+    "./tunnel-client": "./plugin/lib/tunnel-client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "dsh-forward": "./plugin/bin/dsh-remote.js"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "plugin/lib",
+    "plugin/bin",
+    "plugin/README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
   "scripts": {
     "start": "node server/index.js",
-    "test": "node --test test/e2e.test.js"
+    "test": "node --test test/e2e.test.js test/bundle.test.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "dsh": ">=0.3.0-rc.1 <0.4.0"
   },
   "dependencies": {
+    "@deepseek-ai/schemastery": "~3.20.1",
     "ws": "^8.18.0"
   }
 }

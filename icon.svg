@@ -1,0 +1,19 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!--
+    dsh-forward bundle icon: a loopback terminal linked outward through a relay.
+    Original geometry; no text, no external resources.
+  -->
+  <rect x="4" y="9" width="11" height="18" rx="2.5" stroke="#5269E1" stroke-width="2"/>
+  <path d="M8 14.5l2.2 2.2L8 18.9" stroke="#5269E1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M11.4 19.2h1.8" stroke="#5269E1" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="27" cy="18" r="5" fill="url(#dsh-forward-relay)"/>
+  <path d="M15 18h6.6" stroke="#51CFDB" stroke-width="2" stroke-linecap="round"/>
+  <path d="M19.4 14.6 22.8 18l-3.4 3.4" stroke="#51CFDB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="27" cy="18" r="1.6" fill="#FFFFFF"/>
+  <defs>
+    <linearGradient id="dsh-forward-relay" x1="22" y1="13" x2="32" y2="23" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#86B8F5"/>
+      <stop offset="1" stop-color="#5269E1"/>
+    </linearGradient>
+  </defs>
+</svg>

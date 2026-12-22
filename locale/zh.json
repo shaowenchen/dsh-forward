@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-forward 隧道",
+    "description": "向 dsh-forward 中继建立出站隧道，让本地 dsh Web UI 凭自己的启动令牌被外部访问。在插件设置中填写中继地址；留空则插件保持不激活。"
+  }
+}

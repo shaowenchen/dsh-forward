@@ -14,22 +14,77 @@ browser --HTTPS--> relay --outbound WebSocket--> dsh-forward plugin --> dsh web 
 ## Layout
 
 ```
-server/   relay server (Node.js, ws)
-plugin/   dsh-forward plugin for local dsh
-scripts/  install.sh (quick installer)
-test/     end-to-end tests (node --test)
+package.json       publishable dsh bundle (plugin entry + relay metadata)
+index.js           bundle entry: re-exports the plugin from plugin/lib
+cordis.patch.yml   bundle layer: inserts the dsh-forward plugin row
+locale/            plugin display metadata (English, Chinese)
+icon.svg           plugin icon
+plugin/            plugin source (lib/, bin/) and legacy plugin README
+server/            relay server (Node.js, ws)
+scripts/           install.sh (legacy convenience wrapper)
+test/              end-to-end and bundle tests (node --test)
 ```
 
-## Install the plugin
+The repository root **is** the npm package. `plugin/` stays as the readable source directory and is included in the published package; `server/` is deployed separately and is not part of the npm package.
+
+## Install the plugin (standard dsh bundle)
+
+Published to npm:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/shaowenchen/dsh-forward/master/scripts/install.sh \
-  | sh -s -- --server https://relay.example.com
+dsh plugin --profile web add dsh-forward
 ```
 
-The installer downloads the plugin, adds it to the dsh profile, and writes the single `dsh-forward-server` option into `cordis.patch.yml`. It is safe to re-run. See [`plugin/README.md`](plugin/README.md) for manual install, options and uninstall.
+Or, before the package is published (or to test a local build), use the tarball produced by `npm pack`:
 
-Restart dsh, then open `https://relay.example.com/?token=<dsh token>`.
+```bash
+npm pack                                  # produces dsh-forward-0.3.0.tgz
+dsh plugin --profile web add ./dsh-forward-0.3.0.tgz
+```
+
+A local checkout can also be linked for development:
+
+```bash
+dsh plugin --profile web add ./     # links this repository root
+```
+
+Then configure the relay URL. Either open **Plugins > dsh-forward** in the dsh Web UI and fill in the relay address (the legacy `dsh-forward-server` key and the optional `token` field are exposed there), or override the bundle's row in the profile's `cordis.patch.yml`:
+
+```yaml
+- id: dsh-forward
+  name: dsh-forward
+  config:
+    dsh-forward-server: https://relay.example.com
+```
+
+The bundle's own layer inserts the row with `dsh-forward-server: ''`, which leaves the plugin inactive with a warning until a relay is set. A patch row with an `id` replaces that row's entire `config`, so restate any other keys you need (for example `token`) alongside `dsh-forward-server`. Restart dsh after editing the profile patch; the plugin then discovers the local dsh token and web address, dials the relay outbound, registers the tunnel, and reconnects/re-registers on its own.
+
+Open `https://relay.example.com/?token=<dsh token>`.
+
+## Upgrade
+
+```bash
+dsh plugin --profile web add dsh-forward@latest
+```
+
+## Uninstall
+
+```bash
+dsh plugin --profile web remove dsh-forward
+```
+
+If the profile's `cordis.patch.yml` contains a hand-written `dsh-forward` insert block, remove it too; leaving it makes the row refer to a package that is no longer installed. Then restart dsh.
+
+### Upgrading from the old `file:` install
+
+Older versions were installed by copying `plugin/` to `~/.dsh/plugins/dsh-forward` and running `dsh plugin --profile web add file:~/.dsh/plugins/dsh-forward`. To move to the standard bundle:
+
+1. `dsh plugin --profile web remove dsh-forward`
+2. `dsh plugin --profile web add dsh-forward` (or the tarball / local path form above)
+3. Remove the old hand-written `dsh-forward` insert block from the profile's `cordis.patch.yml` if present; the bundle now supplies that row itself.
+4. `rm -rf ~/.dsh/plugins/dsh-forward` if the old copy is still around.
+
+The configuration key `dsh-forward-server` is unchanged, so the old relay URL can be copied into the bundle row's `config`.
 
 ## Run the relay
 
@@ -75,3 +130,5 @@ Put a TLS-terminating reverse proxy in front if needed; keep `Host` and `Upgrade
 ```bash
 npm test
 ```
+
+`npm test` runs the relay end-to-end tests and the bundle tests (entry exports, Config schema, plugin lifecycle, manifest checks). See [`plugin/README.md`](plugin/README.md) for plugin options and the standalone entry point.

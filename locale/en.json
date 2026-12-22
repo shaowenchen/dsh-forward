@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "dsh-forward tunnel",
+    "description": "Opens an outbound tunnel to a dsh-forward relay so the local dsh Web UI is reachable by its own launch token. Set the relay URL in the plugin settings; leave it empty to keep the plugin inactive."
+  }
+}

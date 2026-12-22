@@ -1,45 +1,68 @@
 # dsh-forward plugin
 
-Cordis/dsh plugin that connects the local dsh web UI to a dsh-forward relay.
+Cordis/dsh bundle that connects the local dsh web UI to a dsh-forward relay. The source lives in this directory; the publishable package manifest is at the repository root (`package.json`, `cordis.patch.yml`, `locale/`, `icon.svg`), and `index.js` re-exports this plugin for the bundle row.
 
-## Quick install
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/shaowenchen/dsh-forward/master/scripts/install.sh \
-  | sh -s -- --server https://relay.example.com
-```
-
-Options: `--server <relay>` (required), `--profile <name>` (default `web`), `--proxy <prefix>` (when GitHub is unreachable). The script downloads the plugin to `~/.dsh/plugins/dsh-forward`, adds it to the profile and writes the `dsh-forward-server` option into `cordis.patch.yml`. Safe to re-run.
-
-## Manual install
+## Install (standard dsh bundle)
 
 ```bash
-dsh plugin --profile web add file:/absolute/path/to/dsh-forward/plugin
+dsh plugin --profile web add dsh-forward
 ```
 
-Add to `cordis.patch.yml`:
+Before the package is published, or to test a local build:
+
+```bash
+npm pack                                              # from the repository root
+dsh plugin --profile web add ./dsh-forward-0.3.0.tgz
+# or link the checkout:
+dsh plugin --profile web add ./
+```
+
+The bundle inserts the plugin row itself. Configure the relay URL either in **Plugins > dsh-forward** (the settings form exposes the relay address `dsh-forward-server`, an optional explicit token, and the tunnel/upstream options) or by overriding the bundle's row in the profile's `cordis.patch.yml`:
 
 ```yaml
-- insert:
-    - id: dsh-forward
-      name: dsh-forward
-      config:
-        dsh-forward-server: https://relay.example.com
+- id: dsh-forward
+  name: dsh-forward
+  config:
+    dsh-forward-server: https://relay.example.com
 ```
 
-Restart dsh. On startup the plugin reads the local dsh token and web address automatically, dials the relay outbound, registers the tunnel, and reconnects/re-registers on its own. Open `https://relay.example.com/?token=<dsh token>`.
+A patch row with an `id` replaces the row's entire `config`, so restate any other keys you need (for example `token`) in that block. Restart dsh after editing the profile patch. On startup the plugin reads the local dsh token and web address automatically, dials the relay outbound, registers the tunnel, and reconnects/re-registers on its own. Open `https://relay.example.com/?token=<dsh token>`.
+
+## Configuration
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `dsh-forward-server` | `''` | Relay base URL. Empty leaves the plugin inactive with a warning. |
+| `relayUrl` | `''` | Alias used only when `dsh-forward-server` is empty. |
+| `token` | `''` | Explicit dsh launch token (secret field in the settings form). Auto-discovered when empty. |
+| `tokenFile` | `''` | File containing the token (or JSON with a `token` field). |
+| `upstreamHost` / `upstreamPort` | `127.0.0.1` / `3080` | Local dsh web address. |
+| `upstreamUrl` | `''` | Full local dsh URL; overrides host/port. |
+| `tunnelPath` | `/tunnel` | Relay tunnel path. |
+| `rewriteHost` | `true` | Rewrite Host/Origin to the loopback upstream. |
+| `reconnectMinDelayMs` / `reconnectMaxDelayMs` | `3000` / `3000` | Reconnect delay range. |
+| `heartbeatIntervalMs` / `heartbeatTimeoutMs` | `15000` / `45000` | Tunnel heartbeat. |
+| `reregisterIntervalMs` | `30000` | Re-registration interval. |
+| `debug` | `false` | Log tunnel lifecycle messages to stderr. |
+
+All fields are volatile, so the Settings/Plugins form updates the running plugin without remounting it; a relay or explicit token change reconnects the tunnel.
 
 ## Uninstall
 
 ```bash
 dsh plugin --profile web remove dsh-forward
-rm -rf ~/.dsh/plugins/dsh-forward
 ```
 
-Remove the `- insert:` block for `dsh-forward` from `cordis.patch.yml`, then restart dsh.
+Remove any hand-written `dsh-forward` insert block from the profile's `cordis.patch.yml`, then restart dsh.
+
+## Upgrading from the old `file:` install
+
+Older copies lived at `~/.dsh/plugins/dsh-forward` and were installed with `dsh plugin --profile web add file:...`. Remove the dependency (`dsh plugin --profile web remove dsh-forward`), install the bundle as above, delete the old hand-written patch block, and remove `~/.dsh/plugins/dsh-forward`. The `dsh-forward-server` key is unchanged.
 
 ## Standalone entry (testing only)
 
 ```bash
 node plugin/bin/dsh-remote.js --relay http://127.0.0.1:8080 --upstream http://127.0.0.1:3080 --token <dsh_token>
 ```
+
+The published package exposes the same binary as `dsh-forward` and the subpath modules `dsh-forward/protocol` and `dsh-forward/tunnel-client`.

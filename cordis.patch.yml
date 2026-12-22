@@ -1,0 +1,8 @@
+# dsh-forward bundle layer, applied when a profile enables this bundle.
+# The relay URL is intentionally empty: configure it from Plugins > dsh-forward
+# (or override this row in the profile's cordis.patch.yml) and restart dsh.
+- insert:
+    - id: dsh-forward
+      name: dsh-forward
+      config:
+        dsh-forward-server: ''
