@@ -14,7 +14,7 @@ browser --HTTPS--> relay --outbound WebSocket--> dsh-forward plugin --> dsh web 
 ## Layout
 
 ```
-package.json       publishable dsh bundle (plugin entry + relay metadata)
+package.json       installable dsh bundle (plugin entry + relay metadata)
 index.js           bundle entry: re-exports the plugin from plugin/lib
 cordis.patch.yml   bundle layer: inserts the dsh-forward plugin row
 locale/            plugin display metadata (English, Chinese)
@@ -25,28 +25,36 @@ scripts/           install.sh (legacy convenience wrapper)
 test/              end-to-end and bundle tests (node --test)
 ```
 
-The repository root **is** the npm package. `plugin/` stays as the readable source directory and is included in the published package; `server/` is deployed separately and is not part of the npm package.
+The repository root **is** the installable package. `plugin/` stays as the readable source directory and is included in the package; `server/` is deployed separately and is not part of the plugin package.
 
-## Install the plugin (standard dsh bundle)
+## Install the plugin
 
-Published to npm:
+Two supported ways; no npm registry or npm account is needed.
+
+### Option A — install straight from GitHub
 
 ```bash
-dsh plugin --profile web add dsh-forward
+dsh plugin --profile web add github:shaowenchen/dsh-forward
 ```
 
-Or, before the package is published (or to test a local build), use the tarball produced by `npm pack`:
+This installs the `master` branch. Pin a tag or commit for a reproducible install (pushed `v*` tags trigger the Release workflow):
 
 ```bash
-npm pack                                  # produces dsh-forward-0.3.0.tgz
+dsh plugin --profile web add github:shaowenchen/dsh-forward#v0.3.0
+dsh plugin --profile web add github:shaowenchen/dsh-forward#2432fc5
+```
+
+### Option B — install a GitHub Release tarball
+
+Every `v*` tag runs `.github/workflows/release.yml`, which packs the repository root with `npm pack` and attaches `dsh-forward-<version>.tgz` to the [Releases](https://github.com/shaowenchen/dsh-forward/releases). Download the tarball, or pass its URL, and install it:
+
+```bash
 dsh plugin --profile web add ./dsh-forward-0.3.0.tgz
+# or directly from the release:
+dsh plugin --profile web add https://github.com/shaowenchen/dsh-forward/releases/download/v0.3.0/dsh-forward-0.3.0.tgz
 ```
 
-A local checkout can also be linked for development:
-
-```bash
-dsh plugin --profile web add ./     # links this repository root
-```
+For local development, `npm pack` in the repository root produces the same tarball; install it with `dsh plugin --profile web add ./dsh-forward-<version>.tgz` or link the checkout with `dsh plugin --profile web add ./`.
 
 Then configure the relay URL. Either open **Plugins > dsh-forward** in the dsh Web UI and fill in the relay address (the legacy `dsh-forward-server` key and the optional `token` field are exposed there), or override the bundle's row in the profile's `cordis.patch.yml`:
 
@@ -63,9 +71,14 @@ Open `https://relay.example.com/?token=<dsh token>`.
 
 ## Upgrade
 
+Re-run the `add` command with the new spec (the tag, or the new release tarball):
+
 ```bash
-dsh plugin --profile web add dsh-forward@latest
+dsh plugin --profile web add github:shaowenchen/dsh-forward
+dsh plugin --profile web add ./dsh-forward-<new-version>.tgz
 ```
+
+`dsh plugin --profile web update dsh-forward` refreshes a GitHub-installed package from its spec. A tag-pinned install (`#v0.3.0`) stays on that tag until you `add` a new one.
 
 ## Uninstall
 
@@ -80,7 +93,7 @@ If the profile's `cordis.patch.yml` contains a hand-written `dsh-forward` insert
 Older versions were installed by copying `plugin/` to `~/.dsh/plugins/dsh-forward` and running `dsh plugin --profile web add file:~/.dsh/plugins/dsh-forward`. To move to the standard bundle:
 
 1. `dsh plugin --profile web remove dsh-forward`
-2. `dsh plugin --profile web add dsh-forward` (or the tarball / local path form above)
+2. `dsh plugin --profile web add github:shaowenchen/dsh-forward` (or the release tarball form above)
 3. Remove the old hand-written `dsh-forward` insert block from the profile's `cordis.patch.yml` if present; the bundle now supplies that row itself.
 4. `rm -rf ~/.dsh/plugins/dsh-forward` if the old copy is still around.
 

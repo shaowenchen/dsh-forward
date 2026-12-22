@@ -1,21 +1,26 @@
 # dsh-forward plugin
 
-Cordis/dsh bundle that connects the local dsh web UI to a dsh-forward relay. The source lives in this directory; the publishable package manifest is at the repository root (`package.json`, `cordis.patch.yml`, `locale/`, `icon.svg`), and `index.js` re-exports this plugin for the bundle row.
+Cordis/dsh bundle that connects the local dsh web UI to a dsh-forward relay. The source lives in this directory; the installable package manifest is at the repository root (`package.json`, `cordis.patch.yml`, `locale/`, `icon.svg`), and `index.js` re-exports this plugin for the bundle row.
 
 ## Install (standard dsh bundle)
 
+Two supported ways; no npm registry or npm account is needed.
+
+Install straight from GitHub (`master`; add `#vX.Y.Z` or a commit to pin):
+
 ```bash
-dsh plugin --profile web add dsh-forward
+dsh plugin --profile web add github:shaowenchen/dsh-forward
 ```
 
-Before the package is published, or to test a local build:
+Or install a GitHub Release tarball (`dsh-forward-<version>.tgz` attached to each `v*` tag):
 
 ```bash
-npm pack                                              # from the repository root
 dsh plugin --profile web add ./dsh-forward-0.3.0.tgz
-# or link the checkout:
-dsh plugin --profile web add ./
+# or directly from the release:
+dsh plugin --profile web add https://github.com/shaowenchen/dsh-forward/releases/download/v0.3.0/dsh-forward-0.3.0.tgz
 ```
+
+Update by re-running `add` with the new spec, or `dsh plugin --profile web update dsh-forward` for a GitHub-installed package (a tag-pinned install stays on its tag until you add a new one). For local development, `npm pack` produces the same tarball, or link the checkout with `dsh plugin --profile web add ./`.
 
 The bundle inserts the plugin row itself. Configure the relay URL either in **Plugins > dsh-forward** (the settings form exposes the relay address `dsh-forward-server`, an optional explicit token, and the tunnel/upstream options) or by overriding the bundle's row in the profile's `cordis.patch.yml`:
 
@@ -65,4 +70,4 @@ Older copies lived at `~/.dsh/plugins/dsh-forward` and were installed with `dsh 
 node plugin/bin/dsh-remote.js --relay http://127.0.0.1:8080 --upstream http://127.0.0.1:3080 --token <dsh_token>
 ```
 
-The published package exposes the same binary as `dsh-forward` and the subpath modules `dsh-forward/protocol` and `dsh-forward/tunnel-client`.
+The package exposes the same binary as `dsh-forward` and the subpath modules `dsh-forward/protocol` and `dsh-forward/tunnel-client`.

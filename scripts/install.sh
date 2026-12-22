@@ -1,12 +1,8 @@
 #!/bin/sh
-# LEGACY convenience installer for the dsh-forward bundle.
-#
-# The standard way is:
-#   dsh plugin --profile web add dsh-forward
-# (or `add ./dsh-forward-0.3.0.tgz` before the npm release, or `add ./` for a
-# local checkout). This script only wraps the same `dsh plugin add` call,
-# optionally passing a relay URL to configure, and no longer copies plugin files
-# into ~/.dsh/plugins.
+# Optional convenience installer for the dsh-forward bundle. It only wraps the
+# two supported install paths — `dsh plugin add github:shaowenchen/dsh-forward`
+# or a GitHub Release tarball — and optionally writes the relay URL into the
+# profile patch. It is not required: install by hand with either command.
 #
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/shaowenchen/dsh-forward/master/scripts/install.sh \
@@ -14,13 +10,14 @@
 # Options:
 #   --server URL   relay address to write into the profile patch (optional)
 #   --profile NAME dsh profile (default: web)
-#   --spec SPEC    package spec (default: dsh-forward; use ./dsh-forward-0.3.0.tgz locally)
+#   --spec SPEC    package spec (default: github:shaowenchen/dsh-forward; can be
+#                  a release tarball path or URL)
 #   --proxy URL    reserved for compatibility; unused by the bundle install
 set -eu
 
 SERVER=""
 PROFILE="web"
-SPEC="dsh-forward"
+SPEC="github:shaowenchen/dsh-forward"
 PROXY="${PROXY:-}"
 
 while [ $# -gt 0 ]; do

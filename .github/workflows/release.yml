@@ -1,0 +1,72 @@
+name: Release bundle
+
+# On a v* tag: pack the repository root with npm pack and attach the tarball to
+# the GitHub Release. No npm registry token is needed.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to create/update when run manually (e.g. v0.3.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check out the dispatched tag
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          set -euo pipefail
+          TAG="${{ inputs.tag }}"
+          git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || {
+            echo "error: tag $TAG not found in this repository; push the tag first" >&2
+            exit 1
+          }
+          git checkout --detach "refs/tags/$TAG"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Read version and pack
+        id: pack
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+          NAME="$(node -p "require('./package.json').name")"
+          TAG="${GITHUB_REF_NAME}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          fi
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "error: tag $TAG does not match package.json version v$VERSION" >&2
+            exit 1
+          fi
+          npm pack
+          TARBALL="${NAME}-${VERSION}.tgz"
+          test -f "$TARBALL"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.pack.outputs.tag }}
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$TARBALL" --clobber
+          else
+            gh release create "$TAG" "$TARBALL" --title "$TAG" --generate-notes
+          fi
