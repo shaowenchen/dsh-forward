@@ -1,5 +1,7 @@
 # dsh-forward
 
+English | [简体中文](./README.zh-CN.md)
+
 Expose a local DeepSeek Harness (dsh) Web UI through a public relay, using the dsh token itself as the only credential.
 
 ```
@@ -43,7 +45,9 @@ dsh plugin --profile web add github:shaowenchen/dsh-forward#2432fc5
 
 Restart dsh afterwards. A future release may optionally be installed from a tarball path or URL with `dsh plugin --profile web add <tarball path or URL>`.
 
-Then configure the relay URL. Either open **Plugins > dsh-forward** in the dsh Web UI and fill in the relay address (the legacy `dsh-forward-server` key and the optional `token` field are exposed there), or override the bundle's row in the profile's `cordis.patch.yml`:
+## Configuration
+
+Configure the relay URL. Either open **Plugins > dsh-forward** in the dsh Web UI and fill in the relay address (the legacy `dsh-forward-server` key and the optional `token` field are exposed there), or override the bundle's row in the profile's `cordis.patch.yml`:
 
 ```yaml
 - id: dsh-forward
@@ -54,7 +58,11 @@ Then configure the relay URL. Either open **Plugins > dsh-forward** in the dsh W
 
 The bundle's own layer inserts the row with `dsh-forward-server: ''`, which leaves the plugin inactive with a warning until a relay is set. A patch row with an `id` replaces that row's entire `config`, so restate any other keys you need (for example `token`) alongside `dsh-forward-server`. Restart dsh after editing the profile patch; the plugin then discovers the local dsh token and web address, dials the relay outbound, registers the tunnel, and reconnects/re-registers on its own.
 
-Open `https://relay.example.com/?token=<dsh token>`.
+See [`plugin/README.md`](plugin/README.md) for the full list of plugin options.
+
+## Usage
+
+Open `https://relay.example.com/?token=<dsh token>` in a browser. The relay forwards the original dsh page -- HTML, JS, `/api/*`, SSE, uploads and WebSocket -- using the same URL shape as local dsh.
 
 ## Upgrade
 
@@ -124,10 +132,15 @@ Put a TLS-terminating reverse proxy in front if needed; keep `Host` and `Upgrade
 - Requests without a valid token or session cookie are rejected with `401`.
 - dsh stays on loopback; the plugin only dials outbound.
 
-## Tests
+## Development and tests
 
 ```bash
+npm install
 npm test
 ```
 
 `npm test` runs the relay end-to-end tests and the bundle tests (entry exports, Config schema, plugin lifecycle, manifest checks). See [`plugin/README.md`](plugin/README.md) for plugin options and the standalone entry point.
+
+## License
+
+MIT
