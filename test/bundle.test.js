@@ -182,7 +182,7 @@ test('package manifest declares a dsh bundle with patch, engines and files', () 
   assert.equal(manifest.name, 'dsh-forward')
   assert.equal(manifest.private, undefined)
   assert.equal(manifest.dsh?.bundle?.patch, './cordis.patch.yml')
-  assert.match(manifest.engines.dsh, />=0\.3\.0-rc\.1 <0\.4\.0/)
+  assert.match(manifest.engines.dsh, />=0\.3\.0-rc\.1 <0\.5\.0/)
   assert.equal(manifest.main, './index.js')
   assert.equal(manifest.bin['dsh-forward'], './plugin/bin/dsh-remote.js')
   for (const file of ['index.js', 'cordis.patch.yml', 'locale/*.json', 'icon.svg', 'plugin/lib', 'plugin/bin']) {
