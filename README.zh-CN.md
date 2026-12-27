@@ -12,6 +12,7 @@ browser --HTTPS--> relay --outbound WebSocket--> dsh-forward plugin --> dsh web 
 - 一个 token 对应一个 dsh：同一个中继上的不同 token 会路由到不同的 dsh 实例。
 - 逐字节转发原始 dsh 页面：HTML、JS、`/api/*`、SSE、上传和 WebSocket。
 - URL 形式与本地 dsh 一致：`http://<relay>/?token=<dsh_token>`。
+- 旧版 / iOS 14 界面也可以直接走 GET 参数入口：`https://<relay>/legacy/?token=<dsh_token>`（中继把带 token 的 `/legacy` 与 `/legacy/` 路由到对应隧道；legacy 登录页随后完成根路径 token 交换并写入 Cookie）。
 
 ## 目录结构
 

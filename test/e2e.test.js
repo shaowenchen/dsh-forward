@@ -99,6 +99,28 @@ test('two tokens route to two different upstreams on the root path', async (t) =
   assert.match(upstreamHit.host, /^127\.0\.0\.1:\d+$/)
 })
 
+test('legacy GET token entry routes to the tunnel without a cookie', async (t) => {
+  const relayCtx = await startRelay()
+  t.after(() => relayCtx.cleanup())
+  const upstream = await startFakeUpstream({ label: 'dsh-A' })
+  t.after(() => upstream.cleanup())
+  const tunnel = await startTunnel({ relayUrl: relayCtx.base, token: TOKEN_A, upstreamUrl: upstream.base })
+  t.after(() => tunnel.cleanup())
+  await waitForTunnel(relayCtx.relay, TOKEN_A)
+
+  for (const path of ['/legacy/?token=' + encodeURIComponent(TOKEN_A), '/legacy?token=' + encodeURIComponent(TOKEN_A)]) {
+    const res = await fetch(relayCtx.base + path)
+    assert.equal(res.status, 200, path)
+    assert.match(await res.text(), /legacy-login:dsh-A/)
+    const cookies = res.headers.getSetCookie()
+    assert.ok(cookies.some(c => /^dsh-fwd=[0-9a-f]{64}/.test(c)), 'legacy entry must bind the relay cookie')
+  }
+  const unknown = await fetch(relayCtx.base + '/legacy/?token=not-a-known-token', { redirect: 'manual' })
+  assert.equal(unknown.status, 401)
+  const bare = await fetch(relayCtx.base + '/legacy/')
+  assert.equal(bare.status, 401)
+})
+
 test('a browser can hold cookies for two dsh instances at once', async (t) => {
   const relayCtx = await startRelay()
   t.after(() => relayCtx.cleanup())

@@ -48,6 +48,19 @@ export async function startFakeUpstream({ label = 'upstream', html } = {}) {
     const host = req.headers.host ?? '127.0.0.1'
     const cookieName = 'dsh-auth-' + createHash('sha256').update(host).digest('base64')
       .replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '')
+    // Emulate dsh-web-legacy's /legacy/?token= login entry for relay tests.
+    if ((url.pathname === '/legacy/' || url.pathname === '/legacy') && url.searchParams.has('token')) {
+      const presented = url.searchParams.get('token') ?? ''
+      const accepted = validTokens.has(presented) || presented.startsWith('test-token-') || presented.startsWith('ok-token-')
+      if (accepted) {
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
+        res.end(`<!doctype html><html><body>legacy-login:${label}</body></html>`)
+        return
+      }
+      res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8' })
+      res.end('invalid token')
+      return
+    }
     if (url.pathname === '/' && url.searchParams.has('token')) {
       if (req.method === 'GET' && url.searchParams.getAll('token').length === 1) {
         // Any known fake label or explicit test token is accepted; unknown -> 401.

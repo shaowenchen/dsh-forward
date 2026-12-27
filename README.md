@@ -12,6 +12,7 @@ browser --HTTPS--> relay --outbound WebSocket--> dsh-forward plugin --> dsh web 
 - One token, one dsh: different tokens route to different dsh instances on the same relay.
 - Byte-for-byte forwarding of the original dsh page -- HTML, JS, `/api/*`, SSE, uploads and WebSocket.
 - Same URL shape as local dsh: `http://<relay>/?token=<dsh_token>`.
+- The legacy / iOS 14 UI also has a direct GET-token entry: `https://<relay>/legacy/?token=<dsh_token>` (the relay routes `/legacy` and `/legacy/` carrying a token to the matching tunnel; the legacy login page then performs the root token exchange and sets the Cookie).
 
 ## Layout
 

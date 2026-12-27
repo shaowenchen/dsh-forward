@@ -508,7 +508,11 @@ export class Relay {
   }
 
   resolveHttpTunnel(req, url) {
-    if (url.pathname === '/') {
+    // Root remains dsh's own token exchange; /legacy and /legacy/ accept the
+    // same ?token= entry for the legacy UI's embedded login page (which then
+    // performs the root token exchange itself and sets the dsh cookie).
+    const loginEntryPath = url.pathname === '/' || url.pathname === '/legacy' || url.pathname === '/legacy/'
+    if (loginEntryPath) {
       const tokens = url.searchParams.getAll('token')
       if (tokens.length > 0) {
         if (req.method !== 'GET' && req.method !== 'HEAD') return { kind: 'unauthorized' }
@@ -851,8 +855,10 @@ export class Relay {
     const status = Number(message.status) || 502
     const headers = filterResponseHeaders(message.headers)
     rewriteSetCookie(headers, this.isSecureRequest(stream.req), '/')
-    if (stream.loginEntry && status >= 300 && status < 400) {
-      // Add a relay cookie bound to this token's digest so the session keeps
+    if (stream.loginEntry && status < 400) {
+      // Bind the relay cookie on any successful login-entry answer (root token
+      // exchange 303 or the legacy /legacy/?token= login page 200), so the
+      // session keeps
       // working after a relay restart (no in-memory cookie binding needed).
       const digest = digestToken(stream.token)
       const secure = this.isSecureRequest(stream.req) ? '; Secure' : ''
