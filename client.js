@@ -16,8 +16,6 @@ window.__ModuleLoader__.load({
     const ENTRY_ID = 'dsh-forward'
     const ROW_KEY = 'dsh-forward#dsh-forward'
     const FIELD = 'dsh-forward-server'
-    const SAVE_LABEL = 'Save relay domain'
-    const SAVING_LABEL = 'Saving relay domain'
 
     const EN = {
       'config.title': 'Relay domain',
@@ -25,6 +23,8 @@ window.__ModuleLoader__.load({
       'config.placeholder': 'relay.example.com',
       'config.summary': 'Relay domain',
       'config.summaryValue': 'Relay domain: {value}',
+      'config.save': 'Save',
+      'config.saving': 'Saving…',
       'config.saved': 'Saved',
       'config.failed': 'Failed to save the relay domain',
       'config.loading': 'Loading relay configuration…',
@@ -38,6 +38,8 @@ window.__ModuleLoader__.load({
       'config.placeholder': 'relay.example.com',
       'config.summary': '中继域名',
       'config.summaryValue': '中继域名：{value}',
+      'config.save': '保存',
+      'config.saving': '保存中…',
       'config.saved': '已保存',
       'config.failed': '保存中继域名失败',
       'config.loading': '正在读取中继配置…',
@@ -63,74 +65,17 @@ window.__ModuleLoader__.load({
         border: '.5px solid var(--dsw-alias-border-l4, currentColor)',
         borderRadius: 'var(--dsw-radius-md, 6px)',
       },
+      button: {
+        height: '34px',
+        padding: '0 14px',
+        fontSize: '13px',
+        color: 'var(--dsw-alias-label-primary-foreground, #fff)',
+        background: 'var(--dsw-alias-brand-primary, #4d6bfe)',
+        border: 0,
+        borderRadius: 'var(--dsw-radius-md, 6px)',
+      },
       note: { margin: 0, fontSize: '12px', lineHeight: '18px', color: 'var(--dsw-alias-label-secondary, inherit)' },
       error: { margin: 0, fontSize: '12px', lineHeight: '18px', color: 'var(--dsw-alias-state-error-primary, inherit)' },
-    }
-
-    const CSS = `
-.dsfwd-icon-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--dsw-radius-md, 6px);
-  color: var(--dsw-alias-brand-primary, currentColor);
-  background: transparent;
-  cursor: pointer;
-  transition: background-color .12s ease, color .12s ease;
-}
-.dsfwd-icon-button:hover:not(:disabled) {
-  background: var(--dsw-alias-interactive-bg-hover, transparent);
-  color: var(--dsw-alias-label-primary, currentColor);
-}
-.dsfwd-icon-button:active:not(:disabled) {
-  background: var(--dsw-alias-interactive-bg-active, transparent);
-}
-.dsfwd-icon-button:focus-visible {
-  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary, currentColor));
-  outline-offset: 2px;
-}
-.dsfwd-icon-button:disabled {
-  opacity: .45;
-  cursor: default;
-}
-.dsfwd-icon {
-  display: block;
-  width: 18px;
-  height: 18px;
-  pointer-events: none;
-}
-.dsfwd-spin {
-  animation: dsfwd-spin 1s linear infinite;
-}
-@keyframes dsfwd-spin {
-  to { transform: rotate(360deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dsfwd-spin { animation: none; }
-}
-`
-
-    function SaveIcon({ busy }) {
-      const common = {
-        viewBox: '0 0 24 24',
-        fill: 'none',
-        stroke: 'currentColor',
-        strokeWidth: 1.8,
-        strokeLinecap: 'round',
-        strokeLinejoin: 'round',
-        'aria-hidden': true,
-        focusable: false,
-      }
-      if (busy) {
-        return h('svg', { ...common, className: 'dsfwd-icon dsfwd-spin' },
-          h('path', { d: 'M12 3a9 9 0 1 0 9 9' }))
-      }
-      return h('svg', { ...common, className: 'dsfwd-icon' },
-        h('path', { d: 'M5 12.5l4.2 4.2L19 7' }))
     }
 
     function DomainForm({ form, tt, view }) {
@@ -169,7 +114,6 @@ window.__ModuleLoader__.load({
       }
 
       return h('div', { style: styles.root },
-        h('style', null, CSS),
         h('div', { style: styles.field },
           h('label', { htmlFor: id, style: styles.label }, tt('config.title')),
           h('p', { id: `${id}-description`, style: styles.description }, tt('config.description')),
@@ -197,15 +141,10 @@ window.__ModuleLoader__.load({
             }),
             h('button', {
               type: 'button',
-              className: 'dsfwd-icon-button',
-              disabled,
-              'aria-disabled': disabled || unchanged || undefined,
-              style: unchanged && !disabled ? { opacity: 0.45, cursor: 'default' } : undefined,
-              title: busy ? SAVING_LABEL : SAVE_LABEL,
-              'aria-label': busy ? SAVING_LABEL : SAVE_LABEL,
-              'aria-busy': busy || undefined,
+              disabled: disabled || unchanged,
+              style: { ...styles.button, opacity: disabled || unchanged ? 0.5 : 1, cursor: disabled || unchanged ? 'default' : 'pointer' },
               onClick: save,
-            }, h(SaveIcon, { busy }))),
+            }, tt(busy ? 'config.saving' : 'config.save'))),
           loading
             ? h('p', { style: styles.note }, tt('config.loading'))
             : writable ? null : h('p', { style: styles.note }, tt('config.readOnly')),
