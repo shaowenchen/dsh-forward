@@ -9,4 +9,5 @@ export {
   name,
   TunnelClient,
   discoverTokenFromWebApp,
+  normalizeRelayUrl,
 } from './plugin/lib/index.js'

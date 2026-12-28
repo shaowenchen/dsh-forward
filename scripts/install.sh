@@ -76,5 +76,5 @@ echo "Done. Restart dsh (e.g. systemctl --user restart dsh-web) and open:"
 if [ -n "$SERVER" ]; then
   echo "  $SERVER/?token=<your dsh web token>"
 else
-  echo "  Configure the relay URL in Plugins > dsh-forward, restart dsh, then open https://<relay>/?token=<your dsh web token>"
+  echo "  Configure the relay domain in Plugins > Forward > Settings, restart dsh, then open https://<relay>/?token=<your dsh web token>"
 fi

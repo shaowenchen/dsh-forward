@@ -68,8 +68,16 @@ test('published entry exports the Cordis plugin fields and subpaths', () => {
   assert.ok(bundle.Config, 'Config schema is exported')
   assert.equal(typeof bundle.TunnelClient, 'function')
   assert.equal(typeof bundle.discoverTokenFromWebApp, 'function')
+  assert.equal(typeof bundle.normalizeRelayUrl, 'function')
   assert.equal(bundle.apply.name, 'apply')
   assert.equal(bundle.default, undefined, 'no default export: Cordis unwrapExports would skip apply')
+})
+
+test('relay input accepts a bare domain and normalizes to an https URL', () => {
+  assert.equal(bundle.normalizeRelayUrl('relay.example.com'), 'https://relay.example.com/')
+  assert.equal(bundle.normalizeRelayUrl(' https://relay.example.com/ '), 'https://relay.example.com/')
+  assert.equal(bundle.normalizeRelayUrl('http://127.0.0.1:8080/base/?x=1#y'), 'http://127.0.0.1:8080/base')
+  assert.equal(bundle.normalizeRelayUrl(''), '')
 })
 
 test('Config schema has the legacy dsh-forward-server key, a secret token and defaults', () => {
@@ -185,6 +193,9 @@ test('package manifest declares a dsh bundle with patch, engines and files', () 
   assert.match(manifest.engines.dsh, />=0\.3\.0-rc\.1 <0\.5\.0/)
   assert.equal(manifest.main, './index.js')
   assert.equal(manifest.bin['dsh-forward'], './plugin/bin/dsh-remote.js')
+  assert.equal(manifest.exports['./client'], './client.js')
+  assert.equal(manifest.dsh?.client?.platform, 'web')
+  assert.ok(manifest.files.includes('client.js'))
   for (const file of ['index.js', 'cordis.patch.yml', 'locale/*.json', 'icon.svg', 'plugin/lib', 'plugin/bin']) {
     assert.ok(manifest.files.includes(file), `files includes ${file}`)
   }
@@ -206,6 +217,14 @@ test('plugin README and root README document the standard install', () => {
   const pluginReadme = readFileSync(join(root, 'plugin/README.md'), 'utf8')
   assert.match(pluginReadme, /dsh plugin --profile web add github:shaowenchen\/dsh-forward/)
   assert.doesNotMatch(pluginReadme, /releases\/download\//, 'no links to unpublished release assets')
+})
+
+test('locale metadata uses the Forward display name', () => {
+  for (const locale of ['en', 'zh']) {
+    const meta = JSON.parse(readFileSync(join(root, 'locale', `${locale}.json`), 'utf8')).meta
+    assert.equal(meta.title, 'Forward')
+    assert.ok(meta.description.length > 0)
+  }
 })
 
 test('release workflow publishes the packed tarball on v* tags without npm', () => {

@@ -47,7 +47,7 @@ export const Config = Schema.object({
   'dsh-forward-server': Schema.string()
     .default('')
     .volatile()
-    .description('Relay base URL, e.g. https://relay.example.com. Leave empty to disable the tunnel.'),
+    .description('Relay domain or base URL, e.g. relay.example.com. A bare domain uses https://. Leave empty to disable the tunnel.'),
   relayUrl: Schema.string()
     .default('')
     .volatile()
@@ -185,10 +185,30 @@ let discovering = false
 
 function resolveRelayUrl(config) {
   const serverUrl = readConfigValue(config, 'dsh-forward-server', '')
-  if (typeof serverUrl === 'string' && serverUrl.trim().length > 0) return serverUrl.trim()
+  if (typeof serverUrl === 'string' && serverUrl.trim().length > 0) return normalizeRelayUrl(serverUrl)
   const relayUrl = readConfigValue(config, 'relayUrl', '')
-  if (typeof relayUrl === 'string' && relayUrl.trim().length > 0) return relayUrl.trim()
+  if (typeof relayUrl === 'string' && relayUrl.trim().length > 0) return normalizeRelayUrl(relayUrl)
   return ''
+}
+
+/**
+ * Accept either a full http(s) relay URL or a bare domain, normalizing the
+ * latter to https:// and dropping a trailing slash/query/hash.
+ */
+export function normalizeRelayUrl(value) {
+  const raw = typeof value === 'string' ? value.trim() : ''
+  if (!raw) return ''
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(raw) ? raw : `https://${raw}`
+  try {
+    const url = new URL(withScheme)
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return raw
+    url.pathname = url.pathname.replace(/\/+$/, '')
+    url.search = ''
+    url.hash = ''
+    return url.href
+  } catch {
+    return raw
+  }
 }
 
 export function apply(ctx, config = {}) {

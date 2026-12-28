@@ -19,6 +19,7 @@ browser --HTTPS--> relay --outbound WebSocket--> dsh-forward plugin --> dsh web 
 ```
 package.json       可安装的 dsh bundle（插件入口 + 中继元数据）
 index.js           bundle 入口：重新导出 plugin/lib 中的插件
+client.js          插件设置页（注册 Forward 域名表单）
 cordis.patch.yml   bundle 层：插入 dsh-forward 插件行
 locale/            插件显示元数据（英文、中文）
 icon.svg           插件图标
@@ -48,7 +49,7 @@ dsh plugin --profile web add github:shaowenchen/dsh-forward#2432fc5
 
 ## 配置
 
-配置中继地址。可以在 dsh Web UI 中打开 **Plugins > dsh-forward** 填写中继地址（其中会显示旧配置键 `dsh-forward-server` 和可选的 `token` 字段），也可以覆盖 profile 的 `cordis.patch.yml` 中 bundle 对应的配置行：
+配置中继域名。在 dsh Web UI 中打开 **插件 > Forward > 设置**，在「中继域名」中填写中继域名或地址（只填 `relay.example.com` 这类域名时默认使用 `https://`）；也可以覆盖 profile 的 `cordis.patch.yml` 中 bundle 对应的配置行：
 
 ```yaml
 - id: dsh-forward
@@ -56,6 +57,8 @@ dsh plugin --profile web add github:shaowenchen/dsh-forward#2432fc5
   config:
     dsh-forward-server: https://relay.example.com
 ```
+
+设置页写入的是 `dsh-forward-server` 字段；其余选项（例如 `token`）仍通过配置行设置。
 
 bundle 自带的层会用 `dsh-forward-server: ''` 插入该配置行；在设置中继之前，插件会保持未激活状态并给出警告。带 `id` 的 patch 行会替换该行的整个 `config`，因此要同时重写其他需要的键（例如 `token`）。修改 profile patch 后重启 dsh；插件随后会自动发现本地 dsh token 和 Web 地址，主动向中继发起出站连接、注册隧道，并自行重连/重新注册。
 

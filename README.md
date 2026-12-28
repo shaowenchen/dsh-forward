@@ -19,6 +19,7 @@ browser --HTTPS--> relay --outbound WebSocket--> dsh-forward plugin --> dsh web 
 ```
 package.json       installable dsh bundle (plugin entry + relay metadata)
 index.js           bundle entry: re-exports the plugin from plugin/lib
+client.js          plugin settings page (registers the Forward domain form)
 cordis.patch.yml   bundle layer: inserts the dsh-forward plugin row
 locale/            plugin display metadata (English, Chinese)
 icon.svg           plugin icon
@@ -48,7 +49,7 @@ Restart dsh afterwards. A future release may optionally be installed from a tarb
 
 ## Configuration
 
-Configure the relay URL. Either open **Plugins > dsh-forward** in the dsh Web UI and fill in the relay address (the legacy `dsh-forward-server` key and the optional `token` field are exposed there), or override the bundle's row in the profile's `cordis.patch.yml`:
+Configure the relay domain. Open **Plugins > Forward > Settings** in the dsh Web UI and enter the relay domain or URL in the **Relay domain** field (a bare domain such as `relay.example.com` uses `https://`), or override the bundle's row in the profile's `cordis.patch.yml`:
 
 ```yaml
 - id: dsh-forward
@@ -56,6 +57,8 @@ Configure the relay URL. Either open **Plugins > dsh-forward** in the dsh Web UI
   config:
     dsh-forward-server: https://relay.example.com
 ```
+
+The settings page writes the `dsh-forward-server` field; the remaining options (for example `token`) stay in the row configuration.
 
 The bundle's own layer inserts the row with `dsh-forward-server: ''`, which leaves the plugin inactive with a warning until a relay is set. A patch row with an `id` replaces that row's entire `config`, so restate any other keys you need (for example `token`) alongside `dsh-forward-server`. Restart dsh after editing the profile patch; the plugin then discovers the local dsh token and web address, dials the relay outbound, registers the tunnel, and reconnects/re-registers on its own.
 

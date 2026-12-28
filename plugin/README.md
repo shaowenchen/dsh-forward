@@ -12,7 +12,7 @@ dsh plugin --profile web add github:shaowenchen/dsh-forward
 
 To pin a specific commit, append `#<commit>`. Update with `dsh plugin --profile web update dsh-forward`, or by re-running the `add` command. A future release may optionally be installed from a tarball path or URL with `dsh plugin --profile web add <tarball path or URL>`.
 
-The bundle inserts the plugin row itself. Configure the relay URL either in **Plugins > dsh-forward** (the settings form exposes the relay address `dsh-forward-server`, an optional explicit token, and the tunnel/upstream options) or by overriding the bundle's row in the profile's `cordis.patch.yml`:
+The bundle inserts the plugin row itself. Configure the relay URL either in **Plugins > Forward > Settings** (the **Relay domain** field edits `dsh-forward-server`; a bare domain uses `https://`) or by overriding the bundle's row in the profile's `cordis.patch.yml`:
 
 ```yaml
 - id: dsh-forward
@@ -27,9 +27,9 @@ A patch row with an `id` replaces the row's entire `config`, so restate any othe
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `dsh-forward-server` | `''` | Relay base URL. Empty leaves the plugin inactive with a warning. |
+| `dsh-forward-server` | `''` | Relay domain or base URL. Empty leaves the plugin inactive with a warning. |
 | `relayUrl` | `''` | Alias used only when `dsh-forward-server` is empty. |
-| `token` | `''` | Explicit dsh launch token (secret field in the settings form). Auto-discovered when empty. |
+| `token` | `''` | Explicit dsh launch token. Auto-discovered when empty. |
 | `tokenFile` | `''` | File containing the token (or JSON with a `token` field). |
 | `upstreamHost` / `upstreamPort` | `127.0.0.1` / `3080` | Local dsh web address. |
 | `upstreamUrl` | `''` | Full local dsh URL; overrides host/port. |

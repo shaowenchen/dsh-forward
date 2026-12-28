@@ -20,6 +20,7 @@
   "main": "./index.js",
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
     "./protocol": "./plugin/lib/protocol.js",
     "./tunnel-client": "./plugin/lib/tunnel-client.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
@@ -33,6 +34,7 @@
   "icon": "./icon.svg",
   "files": [
     "index.js",
+    "client.js",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
@@ -41,13 +43,23 @@
     "plugin/README.md"
   ],
   "dsh": {
+    "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
     }
   },
   "scripts": {
     "start": "node server/index.js",
-    "test": "node --test test/e2e.test.js test/bundle.test.js"
+    "test": "node --test test/e2e.test.js test/bundle.test.js test/client.test.js"
   },
   "engines": {
     "node": ">=20",
