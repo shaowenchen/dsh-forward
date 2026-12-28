@@ -124,6 +124,7 @@ node server/index.js            # 127.0.0.1:8080
 | `PORT` | `8080` | 监听端口 |
 | `HOST` | 设置了 `PORT` 时为 `0.0.0.0`，否则为 `127.0.0.1` | 监听地址 |
 | `PUBLIC_URL` | 自动推断 | 用于 cookie/重定向的公开源 |
+| `BROWSER_HEARTBEAT_INTERVAL_MS` | `25000` | 浏览器 WebSocket 保活 ping 间隔；`0` 表示禁用 |
 | `LOG_LEVEL` | `info` | 日志级别 |
 
 `GET /healthz` 返回 `{"status":"ok","version":"...","commit":"...","tunnels":N}`。

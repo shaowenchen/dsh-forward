@@ -279,6 +279,28 @@ test('WebSocket messages pass bidirectionally (text + binary)', async (t) => {
   await new Promise(resolve => ws.once('close', resolve))
 })
 
+test('browser WebSocket receives protocol keepalive pings', async (t) => {
+  const relayCtx = await startRelay({ browserHeartbeatIntervalMs: 100 })
+  t.after(() => relayCtx.cleanup())
+  const upstream = await startFakeUpstream({ label: 'dsh-ws' })
+  t.after(() => upstream.cleanup())
+  const tunnel = await startTunnel({ relayUrl: relayCtx.base, token: TOKEN_A, upstreamUrl: upstream.base })
+  t.after(() => tunnel.cleanup())
+  await waitForTunnel(relayCtx.relay, TOKEN_A)
+  const cookie = await loginWithToken(relayCtx.base, TOKEN_A)
+
+  const ws = new WebSocket(`ws://127.0.0.1:${relayCtx.port}/api/ws-echo`, { headers: { cookie } })
+  let pings = 0
+  ws.on('ping', () => { pings += 1 })
+  await new Promise((resolve, reject) => {
+    ws.once('open', resolve)
+    ws.once('error', reject)
+  })
+  await waitFor(() => pings >= 1, { message: 'browser keepalive ping' })
+  ws.close()
+  await new Promise(resolve => ws.once('close', resolve))
+})
+
 test('a single token serves concurrent browser HTTP connections and streams', async (t) => {
   const relayCtx = await startRelay()
   t.after(() => relayCtx.cleanup())

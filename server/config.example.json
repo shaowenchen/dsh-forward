@@ -6,5 +6,6 @@
   "secureCookies": false,
   "heartbeatIntervalMs": 15000,
   "heartbeatTimeoutMs": 45000,
+  "browserHeartbeatIntervalMs": 25000,
   "tls": null
 }

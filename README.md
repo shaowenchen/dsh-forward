@@ -124,6 +124,7 @@ node server/index.js            # 127.0.0.1:8080
 | `PORT` | `8080` | listen port |
 | `HOST` | `0.0.0.0` when `PORT` is set, else `127.0.0.1` | listen address |
 | `PUBLIC_URL` | inferred | public origin for cookies/redirects |
+| `BROWSER_HEARTBEAT_INTERVAL_MS` | `25000` | Keepalive ping interval for browser WebSockets; `0` disables |
 | `LOG_LEVEL` | `info` | log level |
 
 `GET /healthz` returns `{"status":"ok","version":"...","commit":"...","tunnels":N}`.

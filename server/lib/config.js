@@ -43,6 +43,7 @@ export function loadConfig({ argv = process.argv.slice(2), env = process.env } =
     secureCookies: fileConfig.secureCookies === true || /^(1|true|yes|on)$/i.test(String(env.SECURE_COOKIES ?? '')),
     heartbeatIntervalMs: Number(env.HEARTBEAT_INTERVAL_MS ?? fileConfig.heartbeatIntervalMs ?? 15000),
     heartbeatTimeoutMs: Number(env.HEARTBEAT_TIMEOUT_MS ?? fileConfig.heartbeatTimeoutMs ?? 45000),
+    browserHeartbeatIntervalMs: Number(env.BROWSER_HEARTBEAT_INTERVAL_MS ?? fileConfig.browserHeartbeatIntervalMs ?? 25000),
     maxBodyWindowBytes: Number(fileConfig.maxBodyWindowBytes ?? 256 * 1024),
     tls: fileConfig.tls ?? null,
     logLevel: env.LOG_LEVEL ?? fileConfig.logLevel ?? 'info',

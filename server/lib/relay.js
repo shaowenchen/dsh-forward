@@ -1049,6 +1049,7 @@ export class Relay {
     this.browserWss.handleUpgrade(pending.req, pending.socket, pending.head, (browserWs) => {
       const stream = { id: message.id, browserWs, tunnel }
       tunnel.wsStreams.set(message.id, stream)
+      this.startBrowserHeartbeat(browserWs)
       browserWs.on('message', (data, isBinary) => {
         if (tunnel.closed || tunnel.ws.readyState !== WebSocket.OPEN) return
         const payload = Buffer.isBuffer(data) ? data : Buffer.from(data)
@@ -1070,6 +1071,22 @@ export class Relay {
         tunnel.wsStreams.delete(message.id)
       })
     })
+  }
+
+  // DSH's own WebSocket pings terminate at the tunnel client, so the browser
+  // leg would otherwise stay completely idle and can be dropped by mobile
+  // networks or a reverse proxy. Send protocol-level pings to keep it alive.
+  startBrowserHeartbeat(browserWs) {
+    const interval = Number(this.config.browserHeartbeatIntervalMs)
+    if (!Number.isFinite(interval) || interval <= 0) return
+    const timer = setInterval(() => {
+      if (browserWs.readyState !== WebSocket.OPEN) return
+      try { browserWs.ping() } catch { /* ignore */ }
+    }, interval)
+    timer.unref?.()
+    const stop = () => clearInterval(timer)
+    browserWs.once('close', stop)
+    browserWs.once('error', stop)
   }
 
   onWsOpenError(tunnel, message) {
