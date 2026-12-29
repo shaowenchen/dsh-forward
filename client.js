@@ -47,36 +47,138 @@ window.__ModuleLoader__.load({
       'config.unavailable': '当前 profile 不支持中继配置。',
     }
 
-    const styles = {
-      root: { display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '560px', padding: '4px 0 16px' },
-      field: { display: 'flex', flexDirection: 'column', gap: '8px' },
-      label: { fontSize: '13px', fontWeight: 500, color: 'var(--dsw-alias-label-primary, inherit)' },
-      description: { margin: 0, fontSize: '12px', lineHeight: '18px', color: 'var(--dsw-alias-label-secondary, inherit)' },
-      row: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' },
-      input: {
-        boxSizing: 'border-box',
-        flex: '1 1 240px',
-        minWidth: 0,
-        height: '34px',
-        padding: '0 10px',
-        fontSize: '13px',
-        color: 'var(--dsw-alias-label-primary, inherit)',
-        background: 'var(--dsw-alias-bg-layer-3, transparent)',
-        border: '.5px solid var(--dsw-alias-border-l4, currentColor)',
-        borderRadius: 'var(--dsw-radius-md, 6px)',
-      },
-      button: {
-        height: '34px',
-        padding: '0 14px',
-        fontSize: '13px',
-        color: 'var(--dsw-alias-label-primary-foreground, #fff)',
-        background: 'var(--dsw-alias-brand-primary, #4d6bfe)',
-        border: 0,
-        borderRadius: 'var(--dsw-radius-md, 6px)',
-      },
-      note: { margin: 0, fontSize: '12px', lineHeight: '18px', color: 'var(--dsw-alias-label-secondary, inherit)' },
-      error: { margin: 0, fontSize: '12px', lineHeight: '18px', color: 'var(--dsw-alias-state-error-primary, inherit)' },
-    }
+    const CSS = `
+.dsfwd-config-root {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2vw, 16px);
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  padding: 4px 0 16px;
+  box-sizing: border-box;
+}
+.dsfwd-config-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.dsfwd-config-label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--dsw-alias-label-primary, inherit);
+  overflow-wrap: anywhere;
+}
+.dsfwd-config-description {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--dsw-alias-label-secondary, inherit);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.dsfwd-config-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.dsfwd-config-input {
+  box-sizing: border-box;
+  flex: 1 1 240px;
+  min-width: 0;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--dsw-alias-label-primary, inherit);
+  background: var(--dsw-alias-bg-layer-3, transparent);
+  border: .5px solid var(--dsw-alias-border-l4, currentColor);
+  border-radius: var(--dsw-radius-md, 6px);
+}
+.dsfwd-config-button {
+  height: 34px;
+  min-width: 0;
+  padding: 0 14px;
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--dsw-alias-label-primary-foreground, #fff);
+  background: var(--dsw-alias-brand-primary, #4d6bfe);
+  border: 0;
+  border-radius: var(--dsw-radius-md, 6px);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dsfwd-config-button:disabled {
+  opacity: .5;
+  cursor: default;
+}
+.dsfwd-config-button:focus-visible,
+.dsfwd-config-input:focus-visible {
+  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-brand-primary, currentColor));
+  outline-offset: 2px;
+}
+.dsfwd-config-note,
+.dsfwd-config-error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.dsfwd-config-note {
+  color: var(--dsw-alias-label-secondary, inherit);
+}
+.dsfwd-config-error {
+  color: var(--dsw-alias-state-error-primary, inherit);
+}
+@media (max-width: 1024px) {
+  .dsfwd-config-root {
+    padding-left: max(clamp(12px, 2vw, 16px), env(safe-area-inset-left, 0px));
+    padding-right: max(clamp(12px, 2vw, 16px), env(safe-area-inset-right, 0px));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .dsfwd-config-label {
+    font-size: 14px;
+  }
+  .dsfwd-config-description,
+  .dsfwd-config-note,
+  .dsfwd-config-error {
+    font-size: 13px;
+  }
+  .dsfwd-config-input {
+    height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+  }
+  .dsfwd-config-button {
+    height: 44px;
+    padding: 0 18px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 520px) {
+  .dsfwd-config-root {
+    gap: 12px;
+  }
+  .dsfwd-config-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .dsfwd-config-input,
+  .dsfwd-config-button {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+  .dsfwd-config-button {
+    padding: 0 16px;
+  }
+}
+`
 
     function DomainForm({ form, tt, view }) {
       const state = form && form.state
@@ -95,7 +197,7 @@ window.__ModuleLoader__.load({
         return saved ? tt('config.summaryValue', { value: saved }) : tt('config.summary')
       }
       if (!form) {
-        return h('p', { style: styles.note }, tt('config.unavailable'))
+        return h('p', { className: 'dsfwd-config-note' }, tt('config.unavailable'))
       }
 
       const writable = Boolean(state && state.writable)
@@ -113,21 +215,22 @@ window.__ModuleLoader__.load({
           .finally(() => setBusy(false))
       }
 
-      return h('div', { style: styles.root },
-        h('div', { style: styles.field },
-          h('label', { htmlFor: id, style: styles.label }, tt('config.title')),
-          h('p', { id: `${id}-description`, style: styles.description }, tt('config.description')),
-          h('div', { style: styles.row },
+      return h('div', { className: 'dsfwd-config-root' },
+        h('style', null, CSS),
+        h('div', { className: 'dsfwd-config-field' },
+          h('label', { htmlFor: id, className: 'dsfwd-config-label' }, tt('config.title')),
+          h('p', { id: `${id}-description`, className: 'dsfwd-config-description' }, tt('config.description')),
+          h('div', { className: 'dsfwd-config-row' },
             h('input', {
               id,
               type: 'text',
+              className: 'dsfwd-config-input',
               value: draft,
               placeholder: tt('config.placeholder'),
               disabled,
               spellCheck: false,
               autoComplete: 'off',
               'aria-describedby': `${id}-description`,
-              style: styles.input,
               onChange: (event) => {
                 setDraft(event.target.value)
                 setStatus(null)
@@ -141,16 +244,16 @@ window.__ModuleLoader__.load({
             }),
             h('button', {
               type: 'button',
+              className: 'dsfwd-config-button',
               disabled: disabled || unchanged,
-              style: { ...styles.button, opacity: disabled || unchanged ? 0.5 : 1, cursor: disabled || unchanged ? 'default' : 'pointer' },
               onClick: save,
             }, tt(busy ? 'config.saving' : 'config.save'))),
           loading
-            ? h('p', { style: styles.note }, tt('config.loading'))
-            : writable ? null : h('p', { style: styles.note }, tt('config.readOnly')),
+            ? h('p', { className: 'dsfwd-config-note' }, tt('config.loading'))
+            : writable ? null : h('p', { className: 'dsfwd-config-note' }, tt('config.readOnly')),
           status ? h('p', {
             role: 'status',
-            style: status === 'error' ? styles.error : styles.note,
+            className: status === 'error' ? 'dsfwd-config-error' : 'dsfwd-config-note',
           }, tt(status === 'error' ? 'config.failed' : 'config.saved')) : null))
     }
 
