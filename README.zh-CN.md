@@ -47,6 +47,19 @@ dsh plugin --profile web add github:shaowenchen/dsh-forward#2432fc5
 
 安装后重启 dsh。未来的版本也可通过 tarball 路径或 URL 安装：`dsh plugin --profile web add <tarball path or URL>`。
 
+### 本地更新
+
+本插件已废弃本地 `link:`/`file:` 安装。要应用本地改动，先把改动提交并推送到 `github.com/shaowenchen/dsh-forward`，再从 GitHub 更新 profile：
+
+```bash
+git push
+dsh plugin --profile web update dsh-forward
+# 或者重新从 GitHub 安装：
+dsh plugin --profile web add github:shaowenchen/dsh-forward
+```
+
+只修改本地目录不会更新已安装的 profile。
+
 ## 配置
 
 配置中继域名。在 dsh Web UI 中打开 **插件 > Forward > 设置**，在「中继域名」中填写中继域名或地址（只填 `relay.example.com` 这类域名时默认使用 `https://`）；也可以覆盖 profile 的 `cordis.patch.yml` 中 bundle 对应的配置行：
@@ -77,6 +90,8 @@ dsh plugin --profile web add github:shaowenchen/dsh-forward
 ```
 
 `dsh plugin --profile web update dsh-forward` 会按安装时记录的来源刷新 GitHub 安装的包。固定到某个提交的安装（`#<commit>`）会一直停留在该提交，直到你再次执行 `add`。
+
+本地改动必须先 push 到 GitHub 再执行 `update`；本地 `link:`/`file:` 安装已废弃，不会通过这条流程生效。
 
 ## 卸载
 

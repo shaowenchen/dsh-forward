@@ -47,6 +47,19 @@ dsh plugin --profile web add github:shaowenchen/dsh-forward#2432fc5
 
 Restart dsh afterwards. A future release may optionally be installed from a tarball path or URL with `dsh plugin --profile web add <tarball path or URL>`.
 
+### Local updates
+
+Local `link:`/`file:` installs are deprecated and not supported for this plugin. To apply a local change, commit and push it to `github.com/shaowenchen/dsh-forward` first, then update the profile from GitHub:
+
+```bash
+git push
+dsh plugin --profile web update dsh-forward
+# or reinstall from GitHub:
+dsh plugin --profile web add github:shaowenchen/dsh-forward
+```
+
+Editing the local checkout alone does not update the installed profile.
+
 ## Configuration
 
 Configure the relay domain. Open **Plugins > Forward > Settings** in the dsh Web UI and enter the relay domain or URL in the **Relay domain** field (a bare domain such as `relay.example.com` uses `https://`), or override the bundle's row in the profile's `cordis.patch.yml`:
@@ -77,6 +90,8 @@ dsh plugin --profile web add github:shaowenchen/dsh-forward
 ```
 
 `dsh plugin --profile web update dsh-forward` refreshes the GitHub-installed package from its spec. A commit-pinned install (`#<commit>`) stays on that commit until you run `add` again.
+
+Always push local changes to GitHub before running `update`; local `link:`/`file:` installs are deprecated and do not take effect through this workflow.
 
 ## Uninstall
 

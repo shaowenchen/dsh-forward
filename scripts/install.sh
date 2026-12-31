@@ -2,7 +2,9 @@
 # Optional convenience installer for the dsh-forward bundle. It wraps the
 # supported install command (`dsh plugin add github:...`, which installs the
 # latest version from the default branch) and optionally writes the relay URL
-# into the profile patch. It is not required.
+# into the profile patch. It is not required. Local link:/file: installs are
+# deprecated: push changes to GitHub first, then run this installer or
+# `dsh plugin --profile web update dsh-forward`.
 #
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/shaowenchen/dsh-forward/master/scripts/install.sh \
@@ -11,7 +13,7 @@
 #   --server URL   relay address to write into the profile patch (optional)
 #   --profile NAME dsh profile (default: web)
 #   --spec SPEC    package spec (default: github:shaowenchen/dsh-forward;
-#                  optional future tarball path or URL)
+#                  local file:/link: specs are refused)
 #   --proxy URL    reserved for compatibility; unused by the bundle install
 set -eu
 
@@ -30,10 +32,17 @@ while [ $# -gt 0 ]; do
     --spec=*) SPEC="${1#*=}"; shift ;;
     --proxy) PROXY="${2:?missing value for --proxy}"; shift 2 ;;
     --proxy=*) PROXY="${1#*=}"; shift ;;
-    -h|--help) sed -n '2,20p' "$0" 2>/dev/null || true; exit 0 ;;
+    -h|--help) sed -n '2,17p' "$0" 2>/dev/null || true; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 1 ;;
   esac
 done
+
+case "$SPEC" in
+  file:*|link:*|/*|./*|../*|~*)
+    echo "error: local link:/file: installs are deprecated; push the repo to GitHub, then use github:shaowenchen/dsh-forward" >&2
+    exit 1
+    ;;
+esac
 
 command -v dsh >/dev/null 2>&1 || { echo "error: dsh not found in PATH" >&2; exit 1; }
 
@@ -73,6 +82,7 @@ fi
 
 echo
 echo "Done. Restart dsh (e.g. systemctl --user restart dsh-web) and open:"
+echo "  Local updates require pushing to GitHub first, then: dsh plugin --profile $PROFILE update dsh-forward"
 if [ -n "$SERVER" ]; then
   echo "  $SERVER/?token=<your dsh web token>"
 else
