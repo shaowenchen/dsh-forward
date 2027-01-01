@@ -86,6 +86,12 @@ test('client bundle registers Forward row and bundle settings forms', () => {
 
   assert.equal(locale.namespace, 'dshForward')
   assert.deepEqual(Object.keys(locale.dictionaries.en).sort(), Object.keys(locale.dictionaries.zh).sort())
+  // Clickable action labels: one English word or 2-4 Chinese characters.
+  for (const key of ['config.save', 'config.saving']) {
+    assert.match(locale.dictionaries.en[key], /^\S+$/, `${key} English label must be one word`)
+    const chinese = locale.dictionaries.zh[key].replace(/[.…]+$/, '')
+    assert.ok(chinese.length >= 2 && chinese.length <= 4, `${key} Chinese label must be 2-4 characters`)
+  }
   const slots = registrations.map(entry => entry.options)
   assert.deepEqual(slots.map(option => option.name).sort(), ['plugins.bundle.config', 'plugins.row.config'])
   assert.equal(slots.find(option => option.name === 'plugins.bundle.config').key, 'dsh-forward')
