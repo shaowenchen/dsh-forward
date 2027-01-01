@@ -99,6 +99,7 @@ window.__ModuleLoader__.load({
   background: var(--dsw-alias-bg-layer-3, transparent);
   border: .5px solid var(--dsw-alias-border-l4, currentColor);
   border-radius: var(--dsw-radius-md, 6px);
+  touch-action: manipulation;
 }
 .dsfwd-config-button {
   height: 34px;
@@ -112,6 +113,7 @@ window.__ModuleLoader__.load({
   border-radius: var(--dsw-radius-md, 6px);
   white-space: nowrap;
   cursor: pointer;
+  touch-action: manipulation;
 }
 .dsfwd-config-button:disabled {
   opacity: .5;
@@ -149,6 +151,18 @@ window.__ModuleLoader__.load({
   .dsfwd-config-error {
     font-size: 13px;
   }
+  .dsfwd-config-input {
+    height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+  }
+  .dsfwd-config-button {
+    height: 44px;
+    padding: 0 18px;
+    font-size: 14px;
+  }
+}
+@media (pointer: coarse) {
   .dsfwd-config-input {
     height: 44px;
     padding: 0 12px;
@@ -230,6 +244,10 @@ window.__ModuleLoader__.load({
               disabled,
               spellCheck: false,
               autoComplete: 'off',
+              autoCapitalize: 'none',
+              autoCorrect: 'off',
+              inputMode: 'url',
+              enterKeyHint: 'done',
               'aria-describedby': `${id}-description`,
               onChange: (event) => {
                 setDraft(event.target.value)
